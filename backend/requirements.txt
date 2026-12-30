@@ -7,3 +7,4 @@ python-multipart
 pillow
 pytest
 httpx
+stellar-sdk==17.1.0

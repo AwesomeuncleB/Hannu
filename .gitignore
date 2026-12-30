@@ -5,3 +5,6 @@ __pycache__/
 *.db
 .env.near
 .env.vercel
+contracts/*/target/
+.env.stellar
+contracts/*/test_snapshots/

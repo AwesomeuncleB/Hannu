@@ -11,6 +11,8 @@ dependencies = [
     "pydantic>=2",
     "python-multipart",
     "uvicorn",
+    "stellar-sdk==17.1.0",
+    "httpx",
 ]
 
 # Where Vercel finds the FastAPI app.

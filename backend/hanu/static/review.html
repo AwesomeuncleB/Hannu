@@ -73,6 +73,8 @@ td.num { text-align:right; font-variant-numeric:tabular-nums; }
 .audit { font-size:.86rem; }
 .audit li { margin-bottom:6px; }
 .audit code { color:var(--muted); font-size:.8rem; word-break:break-word; }
+.audit li { overflow-wrap:anywhere; }
+.card a { color:var(--forest); text-underline-offset:3px; }
 .signin { width:min(400px, 100% - 32px); margin:64px auto; }
 .signin h2 { font-size:1.9rem; margin-bottom:8px; }
 .signin label { display:grid; gap:6px; font-size:.86rem; color:var(--muted); margin-top:16px; }
@@ -177,6 +179,8 @@ async function loadSettings() {
       settings.shadow_mode ? 'Shadow mode: every bill is reviewed' : 'Rules may approve clean bills'),
     settings.extractor === 'mock' ? el('span', { class: 'chip warn' }, 'Mock bill reader') : null,
     settings.storage_is_temporary ? el('span', { class: 'chip warn' }, 'Temporary storage: data resets') : null,
+    settings.stellar ? el('a', { class: 'chip', href: settings.stellar.vault_url, target: '_blank', rel: 'noopener' },
+      `Stellar vault on ${settings.stellar.network}`) : null,
     el('span', { class: 'chip' }, 'Rules ' + settings.rules_version)].filter(Boolean));
 }
 
@@ -229,6 +233,12 @@ async function openCase(id) {
     c.status === 'needs_review' ? decisionForm(c) : el('section', { class: 'card' }, el('h3', {}, 'Decision'),
       el('p', {}, `${c.status === 'approved' ? 'Approved, ' + naira(c.paid_kobo) + ' to ' + (c.clinic_name || 'clinic') : 'Denied'} by ${c.decided_by} on ${when(c.decided_at)}.`),
       c.decision_reason ? el('p', {}, 'Reason: ' + c.decision_reason) : null),
+    c.chain ? el('section', { class: 'card' }, el('h3', {}, 'On Stellar'),
+      el('p', {}, c.chain.claim_id === null
+        ? 'Not filed in the vault yet. It is filed when you decide.'
+        : `Claim #${c.chain.claim_id} in the vault, filed by the agent account. The agent cannot pay; only your decision moves money.`),
+      c.chain.file_tx_url ? el('p', {}, el('a', { href: c.chain.file_tx_url, target: '_blank', rel: 'noopener' }, 'Filing transaction')) : null,
+      c.chain.decide_tx_url ? el('p', {}, el('a', { href: c.chain.decide_tx_url, target: '_blank', rel: 'noopener' }, 'Decision transaction')) : null) : '',
     el('section', { class: 'card' }, el('h3', {}, 'Audit trail'),
       el('ul', { class: 'audit' }, c.audit.map((a) => el('li', {}, `${when(a.at)} · ${a.actor} · ${a.event.replace('_', ' ')}`,
         el('details', {}, el('summary', {}, 'detail'), el('code', {}, JSON.stringify(a.detail))))))));

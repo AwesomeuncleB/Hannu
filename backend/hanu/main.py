@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import config, db, rules, service
+from . import chain, config, db, rules, service
 
 STATIC = Path(__file__).parent / "static"
 
@@ -128,6 +128,8 @@ def settings(staff=Depends(staff_only)):
         "storage_is_temporary": config.storage_is_temporary(),
         "extractor": config.extractor(),
         "rules_version": rules.RULES_VERSION,
+        "stellar": {"network": config.stellar_network(),
+                    "vault_url": chain.contract_url(config.stellar_vault())} if chain.enabled() else None,
         "auto_approve_cap_kobo": config.auto_approve_cap_kobo(),
         "partner_clinics": clinics,
     }

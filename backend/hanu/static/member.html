@@ -44,6 +44,8 @@ input[type=text], input[type=password], input[type=tel], select { font:inherit; 
 .card .bal { font-family:var(--serif); font-size:2.5rem; line-height:1.15; margin:2px 0 16px; font-variant-numeric:tabular-nums; }
 .card .row { display:flex; justify-content:space-between; gap:16px; padding-top:14px; border-top:1px solid rgba(249,211,203,.2); font-size:.92rem; }
 .card .row b { font-weight:500; font-variant-numeric:tabular-nums; }
+.card .row a { color:inherit; font-weight:600; text-underline-offset:3px; }
+.bills .r2 a { color:var(--forest); text-underline-offset:3px; }
 input[type=file] { position:absolute; width:1px; height:1px; opacity:0; }
 input[type=file]:focus-visible + .btn { outline:2px solid var(--brass); outline-offset:3px; }
 .bills { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
@@ -120,6 +122,7 @@ input[type=file]:focus-visible + .btn { outline:2px solid var(--brass); outline-
       <div class="bal" id="balance"></div>
       <div class="row"><span id="who"></span><b id="hid"></b></div>
       <div class="row" id="lock-row" style="border-top:0;padding-top:6px"><span>Locked until</span><b id="lock"></b></div>
+      <div class="row" id="vault-row" style="border-top:0;padding-top:6px" hidden><span>Held on Stellar</span><a id="vault-link" target="_blank" rel="noopener"></a></div>
     </section>
 
     <input type="file" id="photo" accept="image/*" capture="environment">
@@ -181,6 +184,11 @@ function render(me) {
   $('hid').textContent = me.hanu_id;
   $('lock-row').hidden = !me.lock_until;
   $('lock').textContent = day(me.lock_until);
+  $('vault-row').hidden = !me.stellar;
+  if (me.stellar) {
+    $('vault-link').href = me.stellar.vault_url;
+    $('vault-link').textContent = me.stellar.balance ? `${me.stellar.balance} in the vault` : 'Hanu vault';
+  }
   const list = $('bills');
   list.replaceChildren();
   if (!me.bills.length) {
@@ -204,6 +212,15 @@ function render(me) {
       const part = document.createElement('div'); part.className = 'r2';
       part.textContent = `Hanu paid ${naira(b.paid_kobo)} of ${naira(b.total_kobo)}. You pay the clinic the rest.`;
       li.append(part);
+    }
+    const tx = b.chain && (b.chain.decide_tx_url || b.chain.file_tx_url);
+    if (tx) {
+      const proof = document.createElement('div'); proof.className = 'r2';
+      const link = document.createElement('a'); link.href = tx; link.target = '_blank'; link.rel = 'noopener';
+      link.textContent = b.chain.decide_tx_url
+        ? (b.status === 'approved' ? 'See the payment on Stellar' : 'See the decision on Stellar')
+        : 'See the claim on Stellar';
+      proof.append(link); li.append(proof);
     }
     if (b.decision_reason) {
       const why = document.createElement('div'); why.className = 'why'; why.textContent = b.decision_reason;
